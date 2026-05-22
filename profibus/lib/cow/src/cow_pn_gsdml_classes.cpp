@@ -434,7 +434,8 @@ SubmoduleItem::SubmoduleItem(pugi::xml_node&& submoduleItem, pn_gsdml* gsdml,
 }
 
 SubmoduleItem::SubmoduleItem(eSubmoduleItemType submoduleType)
-    : _FixedInSubslots(""), _Writeable_IM_Records(""), _SubmoduleItemType(submoduleType)
+    : _SubmoduleIdentNumber(0), _SubslotNumber(0), _FixedInSubslots(""), _Writeable_IM_Records(""),
+      _MayIssueProcessAlarm(false), _API(0), _SubmoduleItemType(submoduleType)
 {
 }
 
@@ -453,7 +454,7 @@ InterfaceSubmoduleItem::InterfaceSubmoduleItem(pugi::xml_node&& interfaceSubmodu
 
 InterfaceSubmoduleItem::InterfaceSubmoduleItem()
     : SubmoduleItem(GSDML::SubmoduleItemType_Interface), _SupportedRT_Classes("RT_CLASS_1"),
-      _SupportedProtocols("")
+      _SupportedProtocols(""), _DCP_HelloSupported(false), _DelayMeasurementSupported(false)
 {
 }
 

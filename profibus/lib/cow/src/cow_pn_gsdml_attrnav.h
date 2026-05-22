@@ -77,7 +77,12 @@ class ItemPn;
 class GsdmlAttrNavBrow
 {
 public:
-  GsdmlAttrNavBrow(BrowCtx* brow_ctx, void* xn) : ctx(brow_ctx), attrnav(xn) {}
+  GsdmlAttrNavBrow(BrowCtx* brow_ctx, void* xn)
+      : ctx(brow_ctx), attrnav(xn), nc_object(0), nc_attr(0), nc_attr_parameter(0), nc_attr_multiline(0),
+        nc_table(0), nc_header(0), nc_table_header(0), nc_enum(0), nc_enum_mtype(0), pixmap_leaf(0),
+        pixmap_map(0), pixmap_openmap(0), pixmap_attr(0), pixmap_attrarray(0), pixmap_attrenum(0)
+  {
+  }
   ~GsdmlAttrNavBrow();
 
   BrowCtx* ctx;
