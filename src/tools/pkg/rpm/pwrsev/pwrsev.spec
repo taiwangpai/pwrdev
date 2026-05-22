@@ -9,7 +9,7 @@
 
 Name: pwrsev
 Summary: Proview/R storage environment
-Version: 7.0.0
+Version: 7.0.1
 Release: 1
 License: GPL
 BuildArch: i386

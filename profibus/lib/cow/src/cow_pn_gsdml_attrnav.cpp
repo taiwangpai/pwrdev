@@ -269,8 +269,9 @@ void GsdmlAttrNavBrow::allocate_pixmaps()
 //
 GsdmlAttrNav::GsdmlAttrNav(void* xn_parent_ctx, const char* xn_name, pn_gsdml* xn_gsdml, int xn_edit_mode,
                            std::shared_ptr<ProfinetRuntimeData> pwr_pn_data, pwr_tStatus* status)
-    : parent_ctx(xn_parent_ctx), gsdml(xn_gsdml), edit_mode(xn_edit_mode), trace_started(0), message_cb(0),
-      change_value_cb(0), device_confirm_active(0), device_read(0), viewio(0),
+    : parent_ctx(xn_parent_ctx), gsdml(xn_gsdml), brow(0), itemlist(0), item_cnt(0),
+      edit_mode(xn_edit_mode), trace_started(0), message_cb(0), change_value_cb(0), m_wow(0),
+      trace_timerid(0), device_confirm_active(0), device_read(0), viewio(0),
       order_moduletype(attr_eOrderModuleType_Default), m_modified(false)
 {
   strcpy(m_name, xn_name);
@@ -1674,7 +1675,7 @@ ItemPnSlot::ItemPnSlot(GsdmlAttrNav* attrnav, const char* name, ProfinetSlot* sl
              attrnav_mItemType_Parent | attrnav_mItemType_ExpandForSave | attrnav_mItemType_Copyable |
                  attrnav_mItemType_Movable,
              name, infotext),
-      m_slot_data(slot_data)
+      m_slot_data(slot_data), m_is_fixed(false)
 {
   m_closed_annotation = attrnav->brow->pixmap_map;
 

@@ -68,10 +68,10 @@ public:
   ~ProfinetDataRecord();
   void build(pugi::xml_node&&) const;
 
-  unsigned char* m_data;
-  unsigned int m_data_length;
-  unsigned short m_index;
-  unsigned short m_transfer_sequence;
+  unsigned char* m_data = nullptr;
+  unsigned int m_data_length = 0;
+  unsigned short m_index = 0;
+  unsigned short m_transfer_sequence = 0;
 };
 
 class ProfinetAPI
@@ -85,8 +85,8 @@ public:
   ~ProfinetAPI() = default;
   void build(pugi::xml_node&&) const;
 
-  uint m_profile_id;
-  uint m_index;
+  uint m_profile_id = 0;
+  uint m_index = 0;
   std::vector<uint> m_module_ref;
 };
 
@@ -101,9 +101,9 @@ public:
   ~ProfinetIOCR() = default;
   void build(pugi::xml_node&&, uint type) const;
 
-  unsigned short m_send_clock_factor;
-  unsigned short m_reduction_ratio;
-  unsigned int m_phase; // Phase can not be greater than reduction ratio and must be > 0.
+  unsigned short m_send_clock_factor = 0;
+  unsigned short m_reduction_ratio = 0;
+  unsigned int m_phase = 0; // Phase can not be greater than reduction ratio and must be > 0.
   // This configured value is currently written to both WatchdogFactor and
   // DataHoldFactor in the stack IOCR data.
   unsigned short m_watchdog_factor = PWR_PN_DEFAULT_WATCHDOG_FACTOR;
@@ -132,10 +132,10 @@ public:
   void reset();
 
   // Attributes
-  unsigned int m_subslot_number; // This is more or less fixed and is not affected by a reset
-  unsigned int m_submodule_ident_number;
-  unsigned int m_io_input_length;
-  unsigned int m_io_output_length;
+  unsigned int m_subslot_number = 0; // This is more or less fixed and is not affected by a reset
+  unsigned int m_submodule_ident_number = 0;
+  unsigned int m_io_input_length = 0;
+  unsigned int m_io_output_length = 0;
   unsigned int m_api = PROFINET_DEFAULT_API; // Will default to 0.
   std::string m_submodule_ID;
 
@@ -144,16 +144,16 @@ public:
       m_data_record_map; // Indexed on the actual Index attribute of the ParameterRecordDataItem
 
   // Runtime specifics
-  ushort m_rt_io_submodule_type;
+  ushort m_rt_io_submodule_type = PROFINET_IO_SUBMODULE_TYPE_NO_INPUT_NO_OUTPUT;
   ushort m_rt_state{0};
   uint m_rt_phys_ident_number{0};
 
-  ushort m_rt_offset_io_in;
-  ushort m_rt_offset_clean_io_in;
-  ushort m_rt_offset_io_out;
-  ushort m_rt_offset_clean_io_out;
-  ushort m_rt_offset_status_in;
-  ushort m_rt_offset_status_out;
+  ushort m_rt_offset_io_in = 0;
+  ushort m_rt_offset_clean_io_in = 0;
+  ushort m_rt_offset_io_out = 0;
+  ushort m_rt_offset_clean_io_out = 0;
+  ushort m_rt_offset_status_in = 0;
+  ushort m_rt_offset_status_out = 0;
 };
 
 class ProfinetSlot
@@ -167,17 +167,17 @@ public:
   ~ProfinetSlot() = default;
   void build(pugi::xml_node&&) const;
 
-  unsigned int m_module_ident_number;
-  pwr_tCid m_module_class;
+  unsigned int m_module_ident_number = 0;
+  pwr_tCid m_module_class = 0;
   std::string m_module_ID; // This is unique even across the same ident number
-  unsigned int m_slot_number;
+  unsigned int m_slot_number = 0;
   std::map<uint, ProfinetSubslot> m_subslot_map;
 
   // Non saved members
-  pwr_tOid m_module_oid; // Meta, never saved. Only used as temporary storage for oids when creating
-                         // modules/channels
-  bool m_is_modified;    // Meta, never save. Indicates wether or not this slot had it's module updated before
-                         // applyig/saving...
+  pwr_tOid m_module_oid = pwr_cNOid; // Meta, never saved. Only used as temporary storage for oids when
+                                     // creating modules/channels
+  bool m_is_modified = false;        // Meta, never save. Indicates wether or not this slot had it's module
+                                     // updated before applyig/saving...
   bool m_is_dap = false;
 
   // Runtime
@@ -266,7 +266,7 @@ public:
   std::string m_ip_address;
   std::string m_subnet_mask;
   std::string m_mac_address;
-  bool m_skip_ip_assignment;
+  bool m_skip_ip_assignment = false;
 };
 
 class ProfinetDevice
@@ -297,11 +297,11 @@ public:
   std::string m_gsdml_source_file;
   std::string m_moduleinfo_name; // ModuleInfo->Name in the GSDML
   std::string m_DAP_ID;          // DAP ID to map what DAP to use from the GSDML
-  unsigned short m_vendor_id;    // Part of DeviceIdentity
-  unsigned short m_device_id;    // Part of DeviceIdentity
-  unsigned int
-      m_instance; // Used to make out the ObjectUUID for DCERPC together with vendor ID and device ID.
-  unsigned short m_pwr_schema_version; // Internal version for our own xml runtime schema, for future use
+  unsigned short m_vendor_id = 0; // Part of DeviceIdentity
+  unsigned short m_device_id = 0; // Part of DeviceIdentity
+  unsigned int m_instance = 0;    // Used to make out the ObjectUUID for DCERPC together with vendor ID and
+                                  // device ID.
+  unsigned short m_pwr_schema_version = 0; // Internal version for our own xml runtime schema, for future use
 
   // Elements
   ProfinetNetworkSettings m_NetworkSettings;
@@ -315,15 +315,15 @@ public:
   // Runtime specifics
   std::map<uint, std::reference_wrapper<ProfinetSlot>>
       m_rt_plugged_slots_map; // This is a map of references (slots with modules plugged into them)
-  unsigned short m_rt_device_state;
-  unsigned short m_rt_device_ref;
-  unsigned short m_rt_alarm_ref;
-  PN_Alarm_Data m_rt_alarm_data;
-  ushort m_rt_number_of_diff_modules;
+  unsigned short m_rt_device_state = 0;
+  unsigned short m_rt_device_ref = 0;
+  unsigned short m_rt_alarm_ref = 0;
+  PN_Alarm_Data m_rt_alarm_data = {};
+  ushort m_rt_number_of_diff_modules = 0;
 
-  unsigned char m_rt_ipaddress[4];
-  unsigned char m_rt_subnetmask[4];
-  unsigned char m_rt_macaddress[6];
+  unsigned char m_rt_ipaddress[4] = {};
+  unsigned char m_rt_subnetmask[4] = {};
+  unsigned char m_rt_macaddress[6] = {};
   std::string m_rt_interface_name;  // Used by the controller. Ignored by other devices...
   std::string m_rt_version = "1.0"; // Who knows? According to manual set this to "1.0"
   bool m_rt_im0_read = false;       // Flag to indicate whether IM0 has been read
@@ -342,9 +342,10 @@ public:
 
   std::shared_ptr<ProfinetDevice> m_PnDevice;
 
-  bool m_file_missing;   // This will be set to true if the file was missing while reading the pwr_pn data.
-  bool m_gsdml_mismatch; // This will be set to true if the GSDML used is different from the one used to
-                         // create the pwr_pn data.
+  bool m_file_missing = false;   // This will be set to true if the file was missing while reading the pwr_pn
+                                 // data.
+  bool m_gsdml_mismatch = false; // This will be set to true if the GSDML used is different from the one used
+                                 // to create the pwr_pn data.
 
   std::string m_pwr_pn_filename; // We keep a reference to the filename here. No need to pass it around...
 

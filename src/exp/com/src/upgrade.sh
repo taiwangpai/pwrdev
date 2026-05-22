@@ -44,7 +44,7 @@ let reload__loaddb=4
 let pass__continue=1
 let pass__execute=2
 
-OLD_PWR_VERSION="6.1"
+OLD_PWR_VERSION="7.0"
 NEW_PWR_VERSION="7.0"
 
 if [ -e /usr/pwr46 ]; then

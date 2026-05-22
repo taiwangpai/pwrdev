@@ -271,7 +271,9 @@ GsdmlAttr::~GsdmlAttr()
 }
 
 GsdmlAttr::GsdmlAttr(void* a_parent_ctx, void* a_object, int a_edit_mode)
-    : parent_ctx(a_parent_ctx), edit_mode(a_edit_mode), input_open(0), object(a_object), close_cb(0),
-      save_cb(0), help_cb(0), client_data(0), recall_idx(-1), value_current_recall(0)
+    : parent_ctx(a_parent_ctx), edit_mode(a_edit_mode), attrnav(0), input_open(0), object(a_object),
+      close_cb(0), save_cb(0), help_cb(0), client_data(0), recall_idx(-1), value_current_recall(0),
+      wow(0)
 {
+  name[0] = 0;
 }

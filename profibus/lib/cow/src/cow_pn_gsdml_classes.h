@@ -102,6 +102,7 @@ template <typename T> T reverse_type(const T in_type)
 class Node
 {
 public:
+  Node() : m_Parent(0) {}
   virtual ~Node() {}
   void setParent(Node* parent) { m_Parent = parent; };
   Node* getParent() const { return m_Parent; };
@@ -594,7 +595,7 @@ class RT_Class3Properties
 {
 public:
   RT_Class3Properties(pugi::xml_node&&, pn_gsdml* gsdml);
-  RT_Class3Properties() : _StartupMode("Legacy") {}
+  RT_Class3Properties() : _StartupMode("Legacy"), _MaxBridgeDelay(0), _MaxNumberIR_FrameData(0) {}
   RT_Class3Properties(RT_Class3Properties&&) = default;
 
   // Attributes
@@ -638,7 +639,7 @@ class ApplicationRelations
 {
 public:
   ApplicationRelations(pugi::xml_node&&, pn_gsdml* gsdml);
-  ApplicationRelations() : _StartupMode("Legacy") {}
+  ApplicationRelations() : _NumberOfAR(0), _StartupMode("Legacy") {}
   ApplicationRelations(ApplicationRelations&&) = default;
 
   // Attributes
@@ -654,7 +655,7 @@ class SynchronisationMode
 {
 public:
   SynchronisationMode(pugi::xml_node&&, pn_gsdml* gsdml);
-  SynchronisationMode() : _SupportedSyncProtocols("") {}
+  SynchronisationMode() : _MaxLocalJitter(0), _T_PLL_MAX(0), _SupportedSyncProtocols("") {}
   SynchronisationMode(SynchronisationMode&&) = default;
 
   // Attributes
@@ -669,7 +670,7 @@ class MediaRedundancy
 {
 public:
   MediaRedundancy(pugi::xml_node&&, pn_gsdml* gsdml);
-  MediaRedundancy() = default;
+  MediaRedundancy() : _AdditionalProtocolsSupported(false) {}
   MediaRedundancy(MediaRedundancy&&) = default;
 
   std::string _SupportedRole; // i.e "Client"
