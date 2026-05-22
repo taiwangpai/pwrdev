@@ -74,10 +74,10 @@
 #define SET_VERSION(a, b, c, d) ((pwr_tVersion)((a << 24) + (b << 16) + (c << 8) + d))
 #endif
 
-#define pwrv_cBuildTimeStr "09-MAR-2026 13:00:05"
+#define pwrv_cBuildTimeStr "22-MAJ-2026 09:28:08"
 
-#define pwrv_cPwrVersionStr "V7.0.0"
-#define pwrv_cPwrVersion SET_VERSION('V', 7, 0, 0)
+#define pwrv_cPwrVersionStr "V7.0.1"
+#define pwrv_cPwrVersion SET_VERSION('V', 7, 0, 1)
 
 #define pwrv_cWbdbVersionShortStr "V7"
 #define pwrv_cPwrCopyright "Copyright (C) 2005-2026 SSAB EMEA AB"

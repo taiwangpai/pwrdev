@@ -9,7 +9,7 @@
 
 Name: pwr58
 Summary: ProviewR development and runtime environment
-Version: 7.0.0
+Version: 7.0.1
 Release: 1
 License: GPL
 BuildArch: x86_64
