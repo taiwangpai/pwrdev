@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [V7.0.2] - 2026-06-16
+
+### Fixed
+
+  - Fixed input fields to work when UTF-8 is used. The UTF-8 rehaul will come in future versions.
+
 ## [V7.0.1] - 2026-05-22
 
 ### Fixed
