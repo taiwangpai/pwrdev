@@ -390,13 +390,21 @@ int GlowDrawGtk::event_handler(GdkEvent event)
           (keysym >= 0xFF80 && keysym <= 0xFFB9 && keysym != GDK_KEY_KP_Enter && keysym != 0xFF44))
       {
         unsigned char buff;
-        // gint unival = gdk_keyval_to_unicode( keysym);
-        // gchar utfval[6];
-        // g_unichar_to_utf8( unival, utfval);
-        // char *isoval = g_convert( utfval, 1, "ISO8859-1", "UTF-8", NULL,
-        // NULL, NULL);
-        // buff = utfval[0];
-        buff = event.key.string[0];
+        // event.key.string is encoded in the charset of the process locale, so
+        // on a UTF-8 locale a Latin-1 character (e.g. U+00E5, a-ring) arrives as
+        // several bytes and only the first would be used, producing a garbage
+        // character. Glow stores annotation text as ISO-8859-1 (one byte per
+        // character), so derive the Latin-1 byte from the keyval instead, which
+        // is independent of the locale. Control combinations (Ctrl+<letter>)
+        // carry their control code in event.key.string; that code is ASCII and
+        // therefore locale-independent, so keep using it.
+        if (event.key.state & GDK_CONTROL_MASK)
+          buff = event.key.string[0];
+        else
+        {
+          guint32 unicode = gdk_keyval_to_unicode(keysym);
+          buff = (unicode > 0 && unicode <= 0xFF) ? (unsigned char)unicode : 0;
+        }
 
         if (buff >= 0x020)
           sts = ctx->event_handler(glow_eEvent_Key_Ascii, 0, 0, (int)buff, 0);
