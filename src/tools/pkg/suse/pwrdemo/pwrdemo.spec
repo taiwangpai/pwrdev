@@ -9,7 +9,7 @@
 
 Name:		pwrdemo58
 Summary: 	ProviewR demo project
-Version: 7.0.1
+Version: 7.0.2
 Release: 1
 License:        GPL
 BuildArch:      x86_64

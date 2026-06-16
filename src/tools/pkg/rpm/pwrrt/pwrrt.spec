@@ -9,7 +9,7 @@
 
 Name: pwrrt
 Summary: Proview/R runtime environment
-Version: 7.0.1
+Version: 7.0.2
 Release: 1
 License: GPL
 BuildArch: i386

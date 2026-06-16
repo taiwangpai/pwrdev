@@ -127,6 +127,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed all remnants of the Motif framework that was still present.
 - Removed URL search param from index.html in the Web interface due to file encoding error.
 
-[unreleased]: https://gitlab.ssab.com/pwrdev/pwr/-/compare/V7.0.1...HEAD
+[unreleased]: https://gitlab.ssab.com/pwrdev/pwr/-/compare/V7.0.2...HEAD
+[V7.0.2]: https://gitlab.ssab.com/pwrdev/pwr/-/compare/V7.0.1...V7.0.2
 [V7.0.1]: https://gitlab.ssab.com/pwrdev/pwr/-/compare/V7.0.0...V7.0.1
 [V7.0.0]: https://gitlab.ssab.com/pwrdev/pwr/-/compare/V6.1.3...V7.0.0
