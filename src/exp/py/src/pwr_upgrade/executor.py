@@ -346,7 +346,7 @@ class StepExecutor:
             if os.path.exists(db_path):
                 backup_path = save_file_with_backup(db_path, self.config.backup_count)
                 if backup_path:
-                    self.log(f"-- Saved {db_path} → {backup_path}")
+                    self.log(f"-- Saved {db_path} -> {backup_path}")
     
     def execute_loaddb(self, step: UpgradeStep) -> None:
         """Load dump files into new databases."""
@@ -410,10 +410,11 @@ class StepExecutor:
             self.log("No distribute configuration found, skipping")
             return
         
-        # Read node names from distribute config
+        # Read node names from distribute config. latin-1 decodes any byte
+        # sequence (the file may be ISO-8859-1); the parsed tokens are ASCII.
         nodes = []
         try:
-            with open(distribute_file, 'r') as f:
+            with open(distribute_file, 'r', encoding='latin-1') as f:
                 for line in f:
                     if line.startswith('node '):
                         parts = line.split()

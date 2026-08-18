@@ -24,6 +24,7 @@ Rich-based Terminal User Interface for ProviewR upgrade tool.
 """
 
 import os
+import sys
 from datetime import datetime
 from typing import List, Optional
 
@@ -72,6 +73,15 @@ COLORS = {
 }
 
 
+# Status icons are plain text, so Rich cannot degrade them the way it degrades
+# box-drawing characters on non-UTF-8 terminals — pick ASCII variants ourselves.
+_USE_UNICODE_ICONS = "utf" in ((getattr(sys.stdout, "encoding", None) or "").lower())
+
+
+def _icon(unicode_icon: str, ascii_icon: str) -> str:
+    return unicode_icon if _USE_UNICODE_ICONS else ascii_icon
+
+
 class BasicConsole:
     """Fallback console when Rich is not available."""
     
@@ -113,10 +123,12 @@ class UpgradeTUI:
             
             # Ensure log directory exists
             os.makedirs(self.env.pwrp_log, exist_ok=True)
-            
+
             self.log_path = log_path
             self.config.log_file = log_path
-            self.log_file = open(log_path, 'w')
+            # The log encoding must not depend on the terminal locale;
+            # backslashreplace keeps undecodable filesystem names readable.
+            self.log_file = open(log_path, 'w', encoding='utf-8', errors='backslashreplace')
             self.console.print(f"Logging to: {log_path}", style=COLORS['muted'])
     
     def log(self, message: str) -> None:
@@ -283,11 +295,11 @@ class UpgradeTUI:
                 }.get(step.status, "")
                 
                 status_icon = {
-                    StepStatus.PENDING: "○",
-                    StepStatus.RUNNING: "◐",
-                    StepStatus.SUCCESS: "●",
-                    StepStatus.FAILED: "✗",
-                    StepStatus.SKIPPED: "−",
+                    StepStatus.PENDING: _icon("○", "o"),
+                    StepStatus.RUNNING: _icon("◐", ">"),
+                    StepStatus.SUCCESS: _icon("●", "*"),
+                    StepStatus.FAILED: _icon("✗", "x"),
+                    StepStatus.SKIPPED: _icon("−", "-"),
                 }.get(step.status, "?")
                 
                 table.add_row(
@@ -435,15 +447,15 @@ class UpgradeTUI:
         """Display the result of a step execution."""
         if step.status == StepStatus.SUCCESS:
             style = "green"
-            icon = "✓"
+            icon = _icon("✓", "+")
             msg = f"Completed in {step.duration:.1f}s"
         elif step.status == StepStatus.FAILED:
             style = "red"
-            icon = "✗"
+            icon = _icon("✗", "x")
             msg = step.error or "Failed"
         elif step.status == StepStatus.SKIPPED:
             style = "blue"
-            icon = "−"
+            icon = _icon("−", "-")
             msg = "Skipped"
         else:
             style = "yellow"

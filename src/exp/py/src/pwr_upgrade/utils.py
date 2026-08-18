@@ -204,7 +204,9 @@ def get_volume_info_from_load_file(filepath: str) -> Optional[Dict[str, str]]:
     can be found.
     """
     try:
-        with open(filepath, 'r') as f:
+        # latin-1 decodes any byte sequence — .wb_load comments may be
+        # ISO-8859-1 — and the Volume declaration itself is ASCII.
+        with open(filepath, 'r', encoding='latin-1') as f:
             for line in f:
                 stripped = line.strip()
                 if not stripped or stripped.startswith('!'):
@@ -239,7 +241,7 @@ def get_lock_path(target_path: str) -> str:
 def read_lock_owner(lock_path: str) -> Optional[str]:
     """Read the first line of a ProviewR lock file."""
     try:
-        with open(lock_path, 'r') as f:
+        with open(lock_path, 'r', encoding='latin-1') as f:
             owner = f.readline().strip()
             return owner or None
     except (IOError, OSError):

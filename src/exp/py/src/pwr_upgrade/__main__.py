@@ -105,6 +105,13 @@ def build_config(argv):
 
 def main(argv=None):
     """Main entry point."""
+    # Terminals with a non-UTF-8 locale (e.g. LANG=sv_SE forwarded by ssh
+    # AcceptEnv) give latin-1/ASCII stdio; replace unencodable characters
+    # instead of aborting the upgrade with UnicodeEncodeError.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
+
     if argv is None:
         argv = sys.argv[1:]
 
