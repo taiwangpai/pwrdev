@@ -9,7 +9,7 @@
 
 Name:		pwrdemo48
 Summary: 	Proview/R demo project
-Version: 7.0.2
+Version: 7.0.3
 Release: 1
 License:        GPL
 BuildArch:      i386

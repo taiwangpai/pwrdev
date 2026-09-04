@@ -1,10 +1,10 @@
 Package: pwrrpi64
-Version: 7.0.2-1
+Version: 7.0.3-1
 Section: base
 Priority: optional
 Architecture: amd64
-Depends: pwr (>= 7.0.2-1)
+Depends: pwr (>= 7.0.3-1)
 Replaces: pwr,pwrrpi6461,pwrrpi64
 Maintainer: ProviewR <postmaster@proview.se>
 Description: ProviewR RPI development package
- 7.0.2-1 Base release
+ 7.0.3-1 Base release
