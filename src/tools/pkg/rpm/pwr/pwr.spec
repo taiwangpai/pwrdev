@@ -9,7 +9,7 @@
 
 Name: pwr48
 Summary: Proview/R development and runtime environment
-Version: 7.0.3
+Version: 7.0.4
 Release: 1
 License: GPL
 BuildArch: i386

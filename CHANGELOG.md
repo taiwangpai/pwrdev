@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [V7.0.4] - 2026-10-23
+
+### Fixed
+
+  - rs_export_rtdb failed to link signals whose names contain characters outside ASCII, such as å, ä and ö, and could not register its Avro schema. select.json is written in UTF-8 by rs_export_gen and its names are now converted to the encoding of the runtime database when read. Files edited by hand in ISO-8859-1 are still accepted. Descriptions sent in the Avro schema are now always UTF-8.
+  - rs_export_gen now shows the signals of a select.json edited by hand in ISO-8859-1 as selected, and writes the file in UTF-8 when saved.
+
 ## [V7.0.3] - 2026-09-04
 
   - Fix UTF-8 issues in upgrade procedure
@@ -131,7 +138,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed all remnants of the Motif framework that was still present.
 - Removed URL search param from index.html in the Web interface due to file encoding error.
 
-[unreleased]: https://gitlab.ssab.com/pwrdev/pwr/-/compare/V7.0.3...HEAD
+[unreleased]: https://gitlab.ssab.com/pwrdev/pwr/-/compare/V7.0.4...HEAD
+[V7.0.4]: https://gitlab.ssab.com/pwrdev/pwr/-/compare/V7.0.3...V7.0.4
 [V7.0.3]: https://gitlab.ssab.com/pwrdev/pwr/-/compare/V7.0.2...V7.0.3
 [V7.0.2]: https://gitlab.ssab.com/pwrdev/pwr/-/compare/V7.0.1...V7.0.2
 [V7.0.1]: https://gitlab.ssab.com/pwrdev/pwr/-/compare/V7.0.0...V7.0.1

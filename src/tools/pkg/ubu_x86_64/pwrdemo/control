@@ -1,10 +1,10 @@
 Package: pwrdemo
-Version: 7.0.3-1
+Version: 7.0.4-1
 Section: base
 Priority: optional
 Architecture: amd64
-Depends: pwr (>= 7.0.3-1)
+Depends: pwr (>= 7.0.4-1)
 Replaces:,pwrdemo61,pwrdemo
 Maintainer: ProviewR <postmaster@proview.se>
 Description: ProviewR Demo Project package
- 7.0.3-1 Base release
+ 7.0.4-1 Base release
