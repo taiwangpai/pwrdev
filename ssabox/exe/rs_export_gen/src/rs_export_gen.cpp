@@ -292,16 +292,21 @@ static void load_selected_from_json(AppData* app)
 
     if (name_json && cJSON_IsString(name_json) && name_json->valuestring)
     {
+      /* Names are compared in UTF-8. Files edited by hand for earlier versions
+       * are ISO-8859-1 and are converted, and saving writes them as UTF-8. */
+      gchar* name_utf8 = latin1_to_utf8(name_json->valuestring);
+
       /* Track enabled and disabled signals separately */
       if (!enable_json || enable_json->valueint)
       {
-        app->selected_names.insert(name_json->valuestring);
+        app->selected_names.insert(name_utf8);
       }
       else
       {
         /* Explicitly disabled by user */
-        app->disabled_names.insert(name_json->valuestring);
+        app->disabled_names.insert(name_utf8);
       }
+      g_free(name_utf8);
     }
   }
 

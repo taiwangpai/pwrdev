@@ -100,7 +100,6 @@ public:
   pwr_tTime m_last_json_time; // Track select.json modification time
 
   void get_confobj();
-  std::string to_utf8(std::string& str);
   std::string fix_name(std::string key);
   int gen_schema_main();
   int load_signals();             // New function to load signals from JSON
@@ -150,11 +149,72 @@ void rs_export_rtdb::get_confobj()
   }
 }
 
-// This function converts from latin1 encoding to utf8
-std::string rs_export_rtdb::to_utf8(std::string& str)
+/*
+ * Text encodings.
+ *
+ * The runtime database stores names and texts in ISO-8859-1. rs_export_gen
+ * writes select.json in UTF-8, while files edited by hand for earlier versions
+ * are ISO-8859-1, so text read from select.json is converted by its content.
+ * The keys in arefs and disabled_signals are runtime database names, so they
+ * compare equal to the names scan_io_signals gets from gdh. Description and
+ * unit are held in UTF-8, since they are sent in the Avro schema.
+ *
+ * rtdb_to_utf8, json_name_to_rtdb and json_text_to_utf8 are the only
+ * functions that depend on the encoding of the runtime database.
+ */
+
+// Returns true if str is well-formed UTF-8. Pure ASCII is well-formed UTF-8.
+static bool is_utf8(const std::string& str)
+{
+  size_t len = str.size();
+  size_t i = 0;
+  while (i < len)
+  {
+    unsigned char c = str[i];
+    size_t n;
+    unsigned char lo = 0x80;
+    unsigned char hi = 0xbf;
+    if (c < 0x80)
+      n = 0;
+    else if (c >= 0xc2 && c <= 0xdf)
+      n = 1;
+    else if (c >= 0xe0 && c <= 0xef)
+    {
+      n = 2;
+      if (c == 0xe0)
+        lo = 0xa0; // Overlong encoding
+      else if (c == 0xed)
+        hi = 0x9f; // Surrogate
+    }
+    else if (c >= 0xf0 && c <= 0xf4)
+    {
+      n = 3;
+      if (c == 0xf0)
+        lo = 0x90; // Overlong encoding
+      else if (c == 0xf4)
+        hi = 0x8f; // Above U+10FFFF
+    }
+    else
+      return false;
+
+    if (len - i <= n)
+      return false;
+    for (size_t k = 1; k <= n; k++)
+    {
+      unsigned char cc = str[i + k];
+      if (k == 1 ? (cc < lo || cc > hi) : (cc < 0x80 || cc > 0xbf))
+        return false;
+    }
+    i += n + 1;
+  }
+  return true;
+}
+
+// Converts ISO-8859-1 to UTF-8.
+static std::string latin1_to_utf8(const std::string& str)
 {
   std::string res = "";
-  for (int i = 0; i < str.size(); i++)
+  for (size_t i = 0; i < str.size(); i++)
   {
     unsigned char in = str[i];
     if (in < 128)
@@ -168,6 +228,55 @@ std::string rs_export_rtdb::to_utf8(std::string& str)
     }
   }
   return res;
+}
+
+// Converts well-formed UTF-8 to ISO-8859-1. Characters outside ISO-8859-1
+// cannot occur in runtime database names and are replaced by '?'.
+static std::string utf8_to_latin1(const std::string& str)
+{
+  std::string res = "";
+  size_t i = 0;
+  while (i < str.size())
+  {
+    unsigned char c = str[i];
+    if (c < 0x80)
+    {
+      res += c;
+      i += 1;
+    }
+    else if (c < 0xe0)
+    {
+      unsigned int cp = ((c & 0x1f) << 6) | ((unsigned char)str[i + 1] & 0x3f);
+      res += cp <= 0xff ? (char)cp : '?';
+      i += 2;
+    }
+    else
+    {
+      res += '?';
+      i += c < 0xf0 ? 3 : 4;
+    }
+  }
+  return res;
+}
+
+// Converts a name or text from the runtime database to UTF-8.
+static std::string rtdb_to_utf8(const std::string& str)
+{
+  return latin1_to_utf8(str);
+}
+
+// Converts a signal name read from select.json to runtime database encoding.
+static std::string json_name_to_rtdb(const char* str)
+{
+  std::string s(str);
+  return is_utf8(s) ? utf8_to_latin1(s) : s;
+}
+
+// Converts a text read from select.json to UTF-8.
+static std::string json_text_to_utf8(const char* str)
+{
+  std::string s(str);
+  return is_utf8(s) ? s : latin1_to_utf8(s);
 }
 
 // This function replaces characters that are invalid in kafka with
@@ -258,14 +367,14 @@ int rs_export_rtdb::gen_schema_main()
   for (std::map<std::string, asdfs>::iterator it = arefs.begin(); it != arefs.end(); it++)
   {
     std::string fixed = fix_name(it->first);
-    std::string utf8_name = to_utf8(fixed);
+    std::string utf8_name = rtdb_to_utf8(fixed);
 
     cJSON* signal_field = cJSON_CreateObject();
     cJSON_AddStringToObject(signal_field, "name", utf8_name.c_str());
     cJSON_AddItemToObject(signal_field, "type", pwr_eType_to_json(it->second.type, &it->second.aref));
     cJSON_AddNullToObject(signal_field, "default");
 
-    /* Add doc attribute if description is available (already UTF-8 from JSON) */
+    /* Add doc attribute if description is available, description is held in UTF-8 */
     if (!it->second.description.empty())
     {
       cJSON_AddStringToObject(signal_field, "doc", it->second.description.c_str());
@@ -612,7 +721,7 @@ int rs_export_rtdb::load_signals()
   const cJSON* item = NULL;
   cJSON_ArrayForEach(item, cJSON_GetObjectItemCaseSensitive(parsed, "signals"))
   {
-    std::string name(cJSON_GetObjectItemCaseSensitive(item, "name")->valuestring);
+    std::string name = json_name_to_rtdb(cJSON_GetObjectItemCaseSensitive(item, "name")->valuestring);
 
     int enabled = cJSON_GetObjectItemCaseSensitive(item, "enable")->valueint;
 
@@ -631,14 +740,14 @@ int rs_export_rtdb::load_signals()
     /* Load description if present */
     const cJSON* desc_json = cJSON_GetObjectItemCaseSensitive(item, "description");
     if (desc_json && cJSON_IsString(desc_json) && desc_json->valuestring)
-      a.description = desc_json->valuestring;
+      a.description = json_text_to_utf8(desc_json->valuestring);
     else
       a.description = "";
 
     /* Load unit if present */
     const cJSON* unit_json = cJSON_GetObjectItemCaseSensitive(item, "unit");
     if (unit_json && cJSON_IsString(unit_json) && unit_json->valuestring)
-      a.unit = unit_json->valuestring;
+      a.unit = json_text_to_utf8(unit_json->valuestring);
     else
       a.unit = "";
 
@@ -658,7 +767,7 @@ int rs_export_rtdb::load_signals()
     if (EVEN(a.sts))
     {
       a.valp = 0;
-      errh_Error("Attribute link error, %m, %s", sts, name.c_str());
+      errh_Error("Attribute link error, %m, %s", a.sts, name.c_str());
     }
     arefs[name] = a;
   }
@@ -743,14 +852,14 @@ int rs_export_rtdb::scan_io_signals()
       char desc_attr[512];
       snprintf(desc_attr, sizeof(desc_attr), "%s.Description", fullname);
       gdh_GetObjectInfo(desc_attr, desc, sizeof(desc));
-      a.description = desc;
+      a.description = rtdb_to_utf8(desc);
 
       /* Get Unit if available */
       char unit[256] = "";
       char unit_attr[512];
       snprintf(unit_attr, sizeof(unit_attr), "%s.Unit", fullname);
       gdh_GetObjectInfo(unit_attr, unit, sizeof(unit));
-      a.unit = unit;
+      a.unit = rtdb_to_utf8(unit);
 
       /* Link to the runtime value */
       a.sts = gdh_DLRefObjectInfoAttrref(&a.aref, &a.valp, &a.dlid);
